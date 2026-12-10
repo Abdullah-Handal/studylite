@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,7 +14,8 @@ android {
         minSdk = 21 // Android 5: old phones are the point; unproven until tested on an API 21-23 image
         targetSdk = 35
         // bump both for every release; -PversionCode/-PversionName override them for update tests only
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
+        // v0.1 is code 2: code 1 stays free for a release-signed test build that updates to the first release
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 2
         versionName = (project.findProperty("versionName") as String?) ?: "0.1"
         // where new versions are announced; a debug build can point elsewhere: -PupdateUrl=http://...
         val feed = (project.findProperty("updateUrl") as String?)
@@ -20,8 +23,21 @@ android {
         buildConfigField("String", "UPDATE_URL", "\"$feed\"")
     }
 
+    // The release key lives outside the repo (../studylite-keys); without it a release build stays unsigned.
+    val keyProps = rootProject.file("../studylite-keys/keystore.properties")
+    if (keyProps.exists()) {
+        val k = Properties().apply { keyProps.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = file(k.getProperty("storeFile"))
+            storePassword = k.getProperty("storePassword")
+            keyAlias = k.getProperty("keyAlias")
+            keyPassword = k.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
