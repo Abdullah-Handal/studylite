@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3 big tabs (owner's pick, style B). Notifications and Calendar are buttons on Home. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/tab_home" android:icon="@drawable/ic_home" android:title="@string/tab_home" />
+    <item android:id="@+id/tab_messages" android:icon="@drawable/ic_chat" android:title="@string/tab_messages" />
+    <item android:id="@+id/tab_me" android:icon="@drawable/ic_user" android:title="@string/tab_me" />
+</menu>

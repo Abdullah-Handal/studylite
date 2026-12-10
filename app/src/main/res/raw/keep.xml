@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mod_* names are looked up by name (ModRouter.label); keep them in shrunk release builds. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/mod_*" />

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From the official Moodle app (src/theme/globals.variables.scss): orange accent, blue actions. -->
+    <color name="brand">#F98012</color>
+    <color name="action">#0F6CBF</color>
+    <color name="action_soft">#E8F1FA</color>
+    <color name="text">#1F2328</color>
+    <color name="text_secondary">#5E6670</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="background">#F3F4F6</color>
+    <color name="line">#E3E6EA</color>
+    <color name="alert">#C62828</color>
+    <color name="success">#2E7D32</color>
+    <color name="banner">#FFF3CD</color>
+    <color name="brand_soft">#FFF1E4</color>
+    <color name="due_bg">#FFF1E4</color>
+    <color name="due_line">#F8D3B0</color>
+    <color name="due_tag">#FFE0C2</color>
+    <color name="due_text">#8A4B0F</color>
+    <color name="skeleton">#E4E7EB</color>
+</resources>

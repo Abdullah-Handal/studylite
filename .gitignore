@@ -1,0 +1,16 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+build.log
+.kotlin/
+# private: session notes, design work, references (kept on this PC only)
+LAST-SESSION.md
+SESSION-LOG.md
+DESIGN.md
+PRODUCT.md
+UI-REFERENCE.md
+design/
+.claude/

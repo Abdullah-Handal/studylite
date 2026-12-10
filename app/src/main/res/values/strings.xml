@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arabic is the default language; values-en holds English. Plain words a parent understands. -->
+    <string name="app_name" translatable="false">StudyLite</string>
+    <string name="lang" translatable="false">ar</string>
+    <!-- one per language: Android 8.1 does not mirror U+203A in Arabic text (checked on the emulator) -->
+    <string name="crumb_sep" translatable="false">" ‹ "</string>
+    <string name="home_overdue_tag">متأخر</string>
+
+    <string name="back">رجوع</string>
+    <string name="done">تم</string>
+    <string name="empty">لا يوجد شيء هنا بعد.</string>
+    <string name="soon">هذا القسم قيد التجهيز، وسيصل في تحديث قريب.</string>
+    <string name="net_offline">لا يوجد اتصال بالإنترنت. تعرض آخر نسخة محفوظة (%1$s).</string>
+    <string name="error_server">حدثت مشكلة في موقع الجامعة: %1$s</string>
+    <string name="error_no_connection">تعذر الاتصال بالإنترنت. اسحب الشاشة للأسفل لتحاول مرة أخرى.</string>
+
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_messages">الرسائل</string>
+    <string name="tab_notifications">الإشعارات</string>
+    <string name="tab_calendar">التقويم</string>
+    <string name="tab_more">المزيد</string>
+
+    <string name="login_title">اختر جامعتك أو مدرستك</string>
+    <string name="login_other">موقع آخر</string>
+    <string name="login_other_sub">اكتب عنوان موقع Moodle الخاص بك</string>
+    <string name="login_other_hint">عنوان الموقع</string>
+    <string name="login_go">التالي</string>
+    <string name="login_cancel">إلغاء</string>
+    <string name="login_user">اسم المستخدم</string>
+    <string name="login_pass">كلمة المرور</string>
+    <string name="login_button">دخول</string>
+    <string name="login_change_site">اختيار موقع آخر</string>
+    <string name="login_empty">اكتب اسم المستخدم وكلمة المرور.</string>
+    <string name="login_wrong">اسم المستخدم أو كلمة المرور غير صحيحة.</string>
+    <string name="login_again">انتهت صلاحية الدخول. سجّل الدخول مرة أخرى، موادك وملفاتك المحفوظة باقية.</string>
+    <string name="login_browser_soon">هذا الموقع يستخدم صفحة دخول خاصة به. سيعمل في تحديث قريب.</string>
+    <string name="login_app_off">هذا الموقع أوقف الدخول من تطبيقات الهاتف. اسأل الجامعة عن تفعيله.</string>
+    <string name="login_not_moodle">لم نجد موقع Moodle على هذا العنوان. تأكد من العنوان.</string>
+    <string name="login_demo">للتجربة فقط</string>
+
+    <string name="home_due">مطلوب قريبا</string>
+    <string name="home_nothing_due">لا توجد مهام مطلوبة في الثلاثين يوما القادمة.</string>
+    <string name="home_courses">موادي</string>
+    <string name="home_no_courses">لست مسجلا في أي مادة بعد.</string>
+    <string name="home_progress">أنجزت %1$d٪</string>
+    <string name="home_overdue">متأخر: %1$s</string>
+    <string name="home_due_on">موعد التسليم: %1$s</string>
+
+    <string name="course_locked">غير متاح الآن</string>
+
+    <string name="more_account">الحساب</string>
+    <string name="more_settings">الإعدادات</string>
+    <string name="more_wifi">التنزيل عبر الواي فاي فقط</string>
+    <string name="more_wifi_sub">يوفر باقة الإنترنت في الهاتف</string>
+    <string name="more_on">مفعّل</string>
+    <string name="more_off">غير مفعّل</string>
+    <string name="more_data">الإنترنت الذي استهلكه التطبيق</string>
+    <string name="more_files">الملفات المحفوظة في الهاتف</string>
+    <string name="more_about">عن التطبيق</string>
+    <string name="more_about_text">يعمل مع مواقع Moodle. ليس تطبيق Moodle الرسمي.</string>
+    <string name="more_logout">تسجيل الخروج</string>
+    <string name="more_logout_confirm">هل تريد الخروج من هذا الحساب؟ ستحذف الملفات المحفوظة من هذا الهاتف.</string>
+    <string name="tab_me">حسابي</string>
+    <string name="hello_name">مرحبا، %1$s</string>
+    <string name="home_next">المطلوب منك</string>
+    <string name="home_open">افتح</string>
+    <string name="home_last_visit">آخر زيارة: %1$s</string>
+    <string name="home_not_opened">لم تفتحها بعد</string>
+    <plurals name="section_count">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="loading_home">جاري تحميل موادك…</string>
+    <string name="loading_course">جاري تحميل المادة…</string>
+    <string name="loading_page">جاري التحميل…</string>
+    <string name="loading_step">الخطوة %1$d من %2$d</string>
+    <string name="loading_note">إذا كان الإنترنت ضعيفا قد يأخذ دقيقة.\nلا تغلق التطبيق.</string>
+    <string name="loading_cancelled">تم الإلغاء. اسحب الشاشة للأسفل لتحاول مرة أخرى.</string>
+    <string name="open_section">افتح القسم</string>
+    <string name="close_section">أغلق القسم</string>
+
+    <string name="mod_assign">واجب</string>
+    <string name="mod_bigbluebuttonbn">محاضرة مباشرة</string>
+    <string name="mod_book">كتاب</string>
+    <string name="mod_chat">دردشة</string>
+    <string name="mod_choice">تصويت</string>
+    <string name="mod_data">قاعدة بيانات</string>
+    <string name="mod_feedback">استبيان رأي</string>
+    <string name="mod_folder">مجلد</string>
+    <string name="mod_forum">منتدى</string>
+    <string name="mod_glossary">قاموس مصطلحات</string>
+    <string name="mod_h5pactivity">نشاط تفاعلي</string>
+    <string name="mod_imscp">حزمة محتوى</string>
+    <string name="mod_label">ملاحظة</string>
+    <string name="mod_lesson">درس</string>
+    <string name="mod_lti">أداة خارجية</string>
+    <string name="mod_page">صفحة</string>
+    <string name="mod_qbank">بنك أسئلة</string>
+    <string name="mod_quiz">اختبار</string>
+    <string name="mod_resource">ملف</string>
+    <string name="mod_scorm">حزمة تعليمية</string>
+    <string name="mod_subsection">قسم فرعي</string>
+    <string name="mod_survey">استطلاع</string>
+    <string name="mod_url">رابط</string>
+    <string name="mod_wiki">ويكي</string>
+    <string name="mod_workshop">ورشة عمل</string>
+</resources>

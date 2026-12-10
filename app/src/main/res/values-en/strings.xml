@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang" translatable="false">en</string>
+    <string name="home_overdue_tag">Overdue</string>
+    <string name="crumb_sep" translatable="false">" › "</string>
+
+    <string name="back">Back</string>
+    <string name="done">Done</string>
+    <string name="empty">Nothing here yet.</string>
+    <string name="soon">This part is being built and will come in an update soon.</string>
+    <string name="net_offline">No internet. Showing the last saved copy (%1$s).</string>
+    <string name="error_server">The university site had a problem: %1$s</string>
+    <string name="error_no_connection">Could not connect to the internet. Pull down to try again.</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_messages">Messages</string>
+    <string name="tab_notifications">Notifications</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_more">More</string>
+
+    <string name="login_title">Choose your university or school</string>
+    <string name="login_other">Another site</string>
+    <string name="login_other_sub">Type the address of your Moodle site</string>
+    <string name="login_other_hint">Site address</string>
+    <string name="login_go">Next</string>
+    <string name="login_cancel">Cancel</string>
+    <string name="login_user">Username</string>
+    <string name="login_pass">Password</string>
+    <string name="login_button">Log in</string>
+    <string name="login_change_site">Choose another site</string>
+    <string name="login_empty">Type your username and password.</string>
+    <string name="login_wrong">Wrong username or password.</string>
+    <string name="login_again">Your sign-in has expired. Sign in again; your saved courses and files are kept.</string>
+    <string name="login_browser_soon">This site uses its own sign-in page. It will work in an update soon.</string>
+    <string name="login_app_off">This site has turned off sign-in from phone apps. Ask your university to turn it on.</string>
+    <string name="login_not_moodle">No Moodle site was found at this address. Check the address.</string>
+    <string name="login_demo">For testing only</string>
+
+    <string name="home_due">Due soon</string>
+    <string name="home_nothing_due">Nothing is due in the next 30 days.</string>
+    <string name="home_courses">My courses</string>
+    <string name="home_no_courses">You are not in any course yet.</string>
+    <string name="home_progress">%1$d%% done</string>
+    <string name="home_overdue">Overdue: %1$s</string>
+    <string name="home_due_on">Due: %1$s</string>
+
+    <string name="course_locked">Not available yet</string>
+
+    <string name="more_account">Account</string>
+    <string name="more_settings">Settings</string>
+    <string name="more_wifi">Download on Wi-Fi only</string>
+    <string name="more_wifi_sub">Saves your phone\'s data plan</string>
+    <string name="more_on">On</string>
+    <string name="more_off">Off</string>
+    <string name="more_data">Internet used by the app</string>
+    <string name="more_files">Files saved on the phone</string>
+    <string name="more_about">About</string>
+    <string name="more_about_text">Works with Moodle sites. Not the official Moodle app.</string>
+    <string name="more_logout">Log out</string>
+    <string name="more_logout_confirm">Log out of this account? Saved files will be removed from this phone.</string>
+    <string name="tab_me">Me</string>
+    <string name="hello_name">Hello, %1$s</string>
+    <string name="home_next">Work for you</string>
+    <string name="home_open">Open</string>
+    <string name="home_last_visit">Last visit: %1$s</string>
+    <string name="home_not_opened">Not opened yet</string>
+    <plurals name="section_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="loading_home">Loading your courses…</string>
+    <string name="loading_course">Loading the course…</string>
+    <string name="loading_page">Loading…</string>
+    <string name="loading_step">Step %1$d of %2$d</string>
+    <string name="loading_note">On a weak connection this can take a minute.\nKeep the app open.</string>
+    <string name="loading_cancelled">Cancelled. Pull down to try again.</string>
+    <string name="open_section">Open section</string>
+    <string name="close_section">Close section</string>
+
+    <string name="mod_assign">Assignment</string>
+    <string name="mod_bigbluebuttonbn">Live class</string>
+    <string name="mod_book">Book</string>
+    <string name="mod_chat">Chat</string>
+    <string name="mod_choice">Choice</string>
+    <string name="mod_data">Database</string>
+    <string name="mod_feedback">Feedback</string>
+    <string name="mod_folder">Folder</string>
+    <string name="mod_forum">Forum</string>
+    <string name="mod_glossary">Glossary</string>
+    <string name="mod_h5pactivity">Interactive content</string>
+    <string name="mod_imscp">Content package</string>
+    <string name="mod_label">Note</string>
+    <string name="mod_lesson">Lesson</string>
+    <string name="mod_lti">External tool</string>
+    <string name="mod_page">Page</string>
+    <string name="mod_qbank">Question bank</string>
+    <string name="mod_quiz">Quiz</string>
+    <string name="mod_resource">File</string>
+    <string name="mod_scorm">SCORM package</string>
+    <string name="mod_subsection">Subsection</string>
+    <string name="mod_survey">Survey</string>
+    <string name="mod_url">Link</string>
+    <string name="mod_wiki">Wiki</string>
+    <string name="mod_workshop">Workshop</string>
+</resources>

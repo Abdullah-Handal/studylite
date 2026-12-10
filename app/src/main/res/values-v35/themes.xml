@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- shortcut: opts out of Android 15 edge-to-edge; handle window insets before targetSdk 36 (opt-out ends there). -->
+    <style name="Theme.StudyLite" parent="Theme.StudyLite.Base">
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
