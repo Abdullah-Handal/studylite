@@ -187,6 +187,9 @@ object Updater {
                     ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
                 PackageInstaller.STATUS_SUCCESS -> Unit
+                // the student closed the install screen, or Android 15 dropped it after "allow from this source":
+                // not an error, the update page already offers "Install the update" again
+                PackageInstaller.STATUS_FAILURE_ABORTED -> Unit
                 else -> Toast.makeText(ctx, ctx.getString(com.teknorasoft.studylite.R.string.update_install_failed,
                     intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()), Toast.LENGTH_LONG).show()
             }
