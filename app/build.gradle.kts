@@ -13,6 +13,10 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1"
+        // where new versions are announced; a debug build can point elsewhere: -PupdateUrl=http://...
+        val feed = (project.findProperty("updateUrl") as String?)
+            ?: "https://github.com/Abdullah-Handal/studylite/releases/latest/download/update.json"
+        buildConfigField("String", "UPDATE_URL", "\"$feed\"")
     }
 
     buildTypes {
@@ -43,4 +47,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // JSON: Android's built-in org.json, no extra library.
+    testImplementation("junit:junit:4.13.2")
 }
