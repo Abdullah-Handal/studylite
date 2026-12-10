@@ -52,6 +52,10 @@ object Updater {
     fun init(ctx: Context) {
         p = ctx.getSharedPreferences("update", Context.MODE_PRIVATE)
         dir = File(ctx.filesDir, "update")
+        // an APK for this version or older is already installed: free its space (old phones are often full);
+        // a partial download of a newer version stays, so it can resume
+        dir.listFiles()?.filter { (it.name.removePrefix("StudyLite-").removeSuffix(".apk").toIntOrNull() ?: 0) <= BuildConfig.VERSION_CODE }
+            ?.forEach { it.delete() }
     }
 
     /** min above the published version is a typo in the feed: treated as not forced, so nobody is locked out. */
