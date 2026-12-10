@@ -30,3 +30,6 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
+
+The college and university logos in `app/src/main/res/drawable-nodpi` belong to their institutions and are
+used only to help students find their school. They are not covered by the GPL.
