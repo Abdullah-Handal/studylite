@@ -110,12 +110,10 @@
     <string name="mod_wiki">ويكي</string>
     <string name="mod_workshop">ورشة عمل</string>
     <!-- updates -->
-    <string name="update_later">لاحقًا</string>
     <string name="update_retry">حاول مرة أخرى</string>
     <string name="update_button">تحديث الآن</string>
     <string name="update_tag_new">إصدار جديد</string>
     <string name="update_tag_required">تحديث مطلوب</string>
-    <string name="update_version">StudyLite %1$s</string>
     <string name="update_required_text">هذا الإصدار لم يعد يتصل بموقع الجامعة. حدّث التطبيق لتعود كل الميزات، وموادك المحفوظة تفتح كالمعتاد.</string>
     <string name="update_wifi_only">التحميل على الواي فاي فقط مفعّل، وأنت الآن على بيانات الهاتف. هل تريد التحميل الآن؟</string>
     <string name="update_use_data">حمّل الآن</string>

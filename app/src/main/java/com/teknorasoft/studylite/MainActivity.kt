@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
         b.nav.setOnItemReselectedListener { } // no reload on a second tap
         // after a restore the fragment manager brings back the tabs and their shown/hidden state
         if (savedInstanceState == null) show(R.id.tab_home)
-        if (intent.getBooleanExtra(EXTRA_UPDATE, false)) UpdateActivity.open(this)
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_UPDATE, false)) openUpdate()
         checkUpdate()
     }
 
@@ -53,10 +53,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val now = Updater.check()
             if (now != before) (supportFragmentManager.findFragmentByTag("tab${R.id.tab_home}") as? HomeFragment)?.load(false)
-            if (now == UpdateState.REQUIRED && !requiredShown) {
-                requiredShown = true
-                UpdateActivity.open(this@MainActivity)
-            }
+            if (now == UpdateState.REQUIRED && !requiredShown) openUpdate()
             UpdateJob.notifyIfNew(this@MainActivity)
         }
     }
@@ -65,7 +62,13 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (::b.isInitialized) b.nav.selectedItemId = R.id.tab_home
-        if (intent.getBooleanExtra(EXTRA_UPDATE, false)) UpdateActivity.open(this)
+        if (intent.getBooleanExtra(EXTRA_UPDATE, false)) openUpdate()
+    }
+
+    /** One page at a time: a notification tap counts as the required page's once-per-start showing. */
+    private fun openUpdate() {
+        requiredShown = true
+        UpdateActivity.open(this)
     }
 
     private fun tab(id: Int): Fragment = when (id) {

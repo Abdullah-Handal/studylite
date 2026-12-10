@@ -66,8 +66,10 @@ class UpdateJob : JobService() {
                     .createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.update_channel), NotificationManager.IMPORTANCE_DEFAULT))
             }
             val open = PendingIntent.getActivity(
-                ctx, 0, Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_UPDATE, true),
-                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0),
+                // without CLEAR_TOP|SINGLE_TOP a running app is only brought to the front and never sees the extra
+                ctx, 0, Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_UPDATE, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_CANCEL_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0),
             )
             val n = NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_bell)

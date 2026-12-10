@@ -83,7 +83,7 @@ class UpdateActivity : AppCompatActivity() {
             try {
                 val f = Updater.download(info) { done, total ->
                     val now = SystemClock.elapsedRealtime()
-                    if (winBytes < 0) { winBytes = done; winStart = now }
+                    if (winBytes < 0 || done < winBytes) { winBytes = done; winStart = now } // first call, or a restart from 0
                     val speed = if (now - winStart >= 1000) (done - winBytes) * 1000 / (now - winStart) else -1L
                     if (speed >= 0) { winBytes = done; winStart = now }
                     if (now - shown >= 200 || done == total) {
@@ -94,7 +94,12 @@ class UpdateActivity : AppCompatActivity() {
                 b.progressBox.visibility = View.GONE
                 say(getString(R.string.update_confirm))
                 idle() // if the install screen is closed, Download opens it again (the file is kept)
-                Updater.install(this@UpdateActivity, f) // Android's install screen opens on its own
+                try {
+                    Updater.install(this@UpdateActivity, f) // Android's install screen opens on its own
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    say(getString(R.string.update_install_failed, e.message.orEmpty())) // e.g. phone full: an IOException that is not the connection
+                }
             } catch (e: CancellationException) {
                 if (!isFinishing) { b.speed.text = ""; idle() }
                 throw e
