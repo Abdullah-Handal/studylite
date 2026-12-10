@@ -35,7 +35,21 @@ Messages, notifications and the calendar are coming.
 1. Tap **Download** above on your phone.
 2. Open the downloaded file. If Android asks to allow installs from your browser or from unknown sources, allow
    it. It asks only the first time.
-3. Open StudyLite, pick your college and sign in with the username and password you use on your college's site.
+3. On many phones Google Play Protect now shows **App scan recommended**, because StudyLite is not on Google Play.
+   Tap **More details**, then **Install without scanning**. If the install stops once after that, tap Install again.
+4. If you see **Harmful app blocked** instead, Google's automatic scan has flagged StudyLite. We are asking Google
+   to review it. The app's full source code is in this repository, so anyone can check what it does. To install it
+   anyway, tap **More details**, then **Install anyway**.
+5. Open StudyLite, pick your college and sign in with the username and password you use on your college's site.
+
+<p align="center">
+  <img src="docs/screenshots/install/play-protect-scan.png" width="260" alt="Play Protect: App scan recommended. Under More details: Install without scanning">
+  <img src="docs/screenshots/install/play-protect-blocked.png" width="260" alt="Play Protect: Harmful app blocked. Under More details: Install anyway">
+</p>
+
+**Updates:** when a new version is out, StudyLite shows it at the top of Home. Tap **Update now**, then
+**Download update**. The first time, Android asks you to allow StudyLite to install apps: tap **Settings**, turn it
+on, come back and tap **Install the update**. Your sign-in and saved courses stay.
 
 StudyLite works only where your college allows mobile sign-in, the same setting the official Moodle app needs.
 It is not made by Moodle.
