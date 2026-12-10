@@ -124,5 +124,11 @@
     <string name="update_notify_title">New StudyLite version</string>
     <string name="update_notify_text">Tap to update to %1$s.</string>
     <string name="update_download">Download update</string>
+    <string name="update_title">Update %1$s</string>
+    <string name="update_to">to</string>
+    <string name="update_resume">Resume download</string>
+    <string name="update_install">Install the update</string>
+    <string name="update_paused">Paused. It goes on from where it stopped.</string>
+    <string name="update_speed">Speed %1$s</string>
     <string name="update_whats_new">What\'s new</string>
 </resources>

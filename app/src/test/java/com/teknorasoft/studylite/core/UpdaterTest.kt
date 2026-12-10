@@ -13,6 +13,9 @@ class UpdaterTest {
     @Test fun minAboveLatestIsIgnored() = assertEquals(UpdateState.OPTIONAL, Updater.decide(1, 2, 5))
     @Test fun olderFeedIsNone() = assertEquals(UpdateState.NONE, Updater.decide(3, 2, 2))
 
+    @Test fun noteLinesDropBulletsAndBlanks() =
+        assertEquals(listOf("New page", "Fixes - small"), Updater.noteLines("• New page\n\n - Fixes - small \n"))
+
     @Test fun shaChecks() {
         assertTrue(Updater.validSha("a".repeat(64)))
         assertTrue(Updater.validSha("0123456789abcdefABCDEF".padEnd(64, '0')))

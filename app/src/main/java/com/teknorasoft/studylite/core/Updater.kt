@@ -31,6 +31,7 @@ class UpdateInfo(
     val sha256: String,
     val notesAr: String,
     val notesEn: String,
+    val size: Long = 0, // bytes, optional in update.json; 0 = not given
 )
 
 /** Thrown by Api while an update is required: the online parts stop, saved copies still show. */
@@ -96,6 +97,7 @@ object Updater {
         val i = UpdateInfo(
             o.getInt("versionCode"), o.getString("versionName"), o.optInt("minVersionCode", 0),
             o.getString("apk"), o.getString("sha256"), notes?.optString("ar").orEmpty(), notes?.optString("en").orEmpty(),
+            o.optLong("size", 0),
         )
         // debug builds may test against a local http server; the real feed is https only
         val secure = i.apk.startsWith("https://") || (BuildConfig.DEBUG && i.apk.startsWith("http://localhost"))
@@ -104,6 +106,9 @@ object Updater {
     }
 
     /** The verified APK if it is already fully downloaded. */
+    /** "• a\n- b" -> ["a", "b"]: one check-marked row per line on the update page. */
+    fun noteLines(notes: String): List<String> = notes.lines().map { it.trim().trimStart('•', '-', '*').trim() }.filter { it.isNotEmpty() }
+
     fun ready(i: UpdateInfo): File? = apkFile(i).takeIf { it.exists() && sha256(it).equals(i.sha256, true) }
 
     private fun apkFile(i: UpdateInfo) = File(dir, "StudyLite-${i.code}.apk")

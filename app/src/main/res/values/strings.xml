@@ -131,5 +131,11 @@
     <string name="update_notify_title">إصدار جديد من StudyLite</string>
     <string name="update_notify_text">اضغط لتحديث التطبيق إلى %1$s.</string>
     <string name="update_download">تحميل التحديث</string>
+    <string name="update_title">حدّث %1$s</string>
+    <string name="update_to">إلى</string>
+    <string name="update_resume">أكمل التحميل</string>
+    <string name="update_install">ثبّت التحديث</string>
+    <string name="update_paused">التحميل متوقف، ويكمل من حيث توقف.</string>
+    <string name="update_speed">السرعة %1$s</string>
     <string name="update_whats_new">ما الجديد</string>
 </resources>
