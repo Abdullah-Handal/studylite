@@ -163,7 +163,9 @@ object Updater {
         pi.openSession(id).use { s ->
             s.openWrite("base.apk", 0, f.length()).use { out -> f.inputStream().use { it.copyTo(out) }; s.fsync(out) }
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            s.commit(PendingIntent.getBroadcast(app, id, Intent(app, InstallResult::class.java), flags).intentSender)
+            // foreground queue: on a busy old phone the background queue held this answer behind 60+ other apps' broadcasts
+            val result = Intent(app, InstallResult::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+            s.commit(PendingIntent.getBroadcast(app, id, result, flags).intentSender)
         }
     }
 
