@@ -33,6 +33,7 @@ object Files {
         withContext(Dispatchers.IO) {
             val out = local(ctx, fileUrl, name)
             if (out.exists()) return@withContext out
+            if (Updater.required) throw UpdateRequiredException()
             if (Session.wifiOnly && !onWifi(ctx)) throw WifiOnlyException()
             val part = File(out.path + ".part")
             val have = if (part.exists()) part.length() else 0L

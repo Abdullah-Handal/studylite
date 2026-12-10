@@ -5,12 +5,15 @@ import androidx.core.os.bundleOf
 import com.teknorasoft.studylite.R
 import com.teknorasoft.studylite.core.Fmt
 import com.teknorasoft.studylite.core.Session
+import com.teknorasoft.studylite.core.UpdateState
+import com.teknorasoft.studylite.core.Updater
 import com.teknorasoft.studylite.course.CourseFragment
 import com.teknorasoft.studylite.mod.ModRouter
 import com.teknorasoft.studylite.ui.Brand
 import com.teknorasoft.studylite.ui.ListScreen
 import com.teknorasoft.studylite.ui.Row
 import com.teknorasoft.studylite.ui.ScreenActivity
+import com.teknorasoft.studylite.ui.UpdateActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -31,6 +34,17 @@ class HomeFragment : ListScreen() {
         val myCourses = getString(R.string.home_courses)
 
         out += Row(getString(R.string.hello_name, Fmt.firstName(Session.fullName)), Session.siteName, kind = Row.HELLO)
+        val update = Updater.info
+        if (update != null && Updater.state != UpdateState.NONE) {
+            val required = Updater.required
+            out += Row(
+                getString(if (required) R.string.update_card_required else R.string.update_card_new, update.name),
+                meta = getString(if (required) R.string.update_tag_required else R.string.update_tag_new),
+                kind = Row.DUE,
+                action = getString(R.string.update_button),
+                onClick = { UpdateActivity.open(requireActivity()) },
+            )
+        }
         for ((name, icon) in listOf(R.string.tab_notifications to R.drawable.ic_bell, R.string.tab_calendar to R.drawable.ic_calendar)) {
             val title = getString(name)
             out += Row(title, icon = icon, onClick = {

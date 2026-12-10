@@ -11,8 +11,9 @@ android {
         applicationId = "com.teknorasoft.studylite" // working name, can change until the first Play upload
         minSdk = 21 // Android 5: old phones are the point; unproven until tested on an API 21-23 image
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        // bump both for every release; -PversionCode/-PversionName override them for update tests only
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "0.1"
         // where new versions are announced; a debug build can point elsewhere: -PupdateUrl=http://...
         val feed = (project.findProperty("updateUrl") as String?)
             ?: "https://github.com/Abdullah-Handal/studylite/releases/latest/download/update.json"

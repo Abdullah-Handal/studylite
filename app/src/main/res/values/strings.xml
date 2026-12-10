@@ -109,4 +109,29 @@
     <string name="mod_url">رابط</string>
     <string name="mod_wiki">ويكي</string>
     <string name="mod_workshop">ورشة عمل</string>
+    <!-- updates -->
+    <string name="update_later">لاحقًا</string>
+    <string name="update_retry">حاول مرة أخرى</string>
+    <string name="update_button">تحديث الآن</string>
+    <string name="update_tag_new">إصدار جديد</string>
+    <string name="update_tag_required">تحديث مطلوب</string>
+    <string name="update_version">StudyLite %1$s</string>
+    <string name="update_required_text">هذا الإصدار لم يعد يتصل بموقع الجامعة. حدّث التطبيق لتعود كل الميزات، وموادك المحفوظة تفتح كالمعتاد.</string>
+    <string name="update_wifi_only">التحميل على الواي فاي فقط مفعّل، وأنت الآن على بيانات الهاتف. هل تريد التحميل الآن؟</string>
+    <string name="update_use_data">حمّل الآن</string>
+    <string name="update_downloading">جارٍ التحميل…</string>
+    <string name="update_progress">تم تحميل %1$s من %2$s</string>
+    <string name="update_confirm">اضغط «تثبيت» في الشاشة التالية.</string>
+    <string name="update_bad_file">الملف وصل ناقصًا أو تالفًا وتم حذفه. حاول مرة أخرى.</string>
+    <string name="update_no_connection">انقطع الاتصال. اضغط «حاول مرة أخرى» ليكمل التحميل من حيث توقف.</string>
+    <string name="update_install_failed">لم يكتمل التثبيت. %1$s</string>
+    <string name="update_card_new">إصدار جديد من التطبيق: %1$s</string>
+    <string name="update_card_required">حدّث التطبيق ليعمل الاتصال بموقع الجامعة</string>
+    <string name="update_required_short">حدّث التطبيق أولًا. موادك المحفوظة تفتح كالمعتاد.</string>
+    <string name="update_required_banner">هذه نسخة محفوظة. حدّث التطبيق لتحصل على الجديد.</string>
+    <string name="update_channel">التحديثات</string>
+    <string name="update_notify_title">إصدار جديد من StudyLite</string>
+    <string name="update_notify_text">اضغط لتحديث التطبيق إلى %1$s.</string>
+    <string name="update_download">تحميل التحديث</string>
+    <string name="update_whats_new">ما الجديد</string>
 </resources>

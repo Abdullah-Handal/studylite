@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- updates from GitHub releases: install the new APK, a daily check that survives restarts, one notification -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- allowBackup off: the login token lives in private prefs -->
     <application
@@ -21,6 +25,13 @@
         <activity android:name=".ui.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <!-- not exported: it instantiates any Fragment class named in its intent -->
         <activity android:name=".ui.ScreenActivity" android:exported="false" />
+        <activity android:name=".ui.UpdateActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+
+        <service
+            android:name=".core.UpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".core.Updater$InstallResult" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

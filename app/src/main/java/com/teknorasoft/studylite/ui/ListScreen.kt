@@ -10,6 +10,8 @@ import com.teknorasoft.studylite.R
 import com.teknorasoft.studylite.core.Api
 import com.teknorasoft.studylite.core.ApiResult
 import com.teknorasoft.studylite.core.MoodleException
+import com.teknorasoft.studylite.core.UpdateRequiredException
+import com.teknorasoft.studylite.core.Updater
 import com.teknorasoft.studylite.core.Session
 import com.teknorasoft.studylite.databinding.FragmentListBinding
 import kotlinx.coroutines.CancellationException
@@ -79,7 +81,7 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
                 b.empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
                 b.empty.setText(R.string.empty)
                 if (offline) {
-                    b.banner.text = getString(R.string.net_offline, android.text.format.DateUtils.getRelativeTimeSpanString(System.currentTimeMillis() - oldestMs))
+                    b.banner.text = if (Updater.required) getString(R.string.update_required_banner) else getString(R.string.net_offline, android.text.format.DateUtils.getRelativeTimeSpanString(System.currentTimeMillis() - oldestMs))
                     b.banner.visibility = View.VISIBLE
                 } else b.banner.visibility = View.GONE
                 if (!refresh && fromCache && oldestMs > STALE_MS) {
@@ -95,7 +97,7 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
                     startActivity(Intent(requireContext(), LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                 } else showError(getString(R.string.error_server, e.message))
             } catch (e: IOException) {
-                showError(getString(R.string.error_no_connection))
+                showError(getString(if (e is UpdateRequiredException) R.string.update_required_short else R.string.error_no_connection))
             } finally {
                 this@ListScreen.b?.let { it.swipe.isRefreshing = false; it.loading.visibility = View.GONE }
             }

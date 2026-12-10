@@ -19,6 +19,7 @@ import com.teknorasoft.studylite.core.Api
 import com.teknorasoft.studylite.core.Fmt
 import com.teknorasoft.studylite.core.HttpStatusException
 import com.teknorasoft.studylite.core.MoodleException
+import com.teknorasoft.studylite.core.UpdateRequiredException
 import com.teknorasoft.studylite.core.Session
 import com.teknorasoft.studylite.core.Sites
 import com.teknorasoft.studylite.databinding.ActivityLoginBinding
@@ -156,6 +157,7 @@ class LoginActivity : AppCompatActivity() {
         e is MoodleException && e.code == "servicenotavailable" -> getString(R.string.login_app_off)
         e is MoodleException -> getString(R.string.error_server, e.message)
         e is HttpStatusException || e is JSONException -> getString(R.string.login_not_moodle)
+        e is UpdateRequiredException -> getString(R.string.update_required_short)
         e is IOException -> getString(R.string.error_no_connection)
         else -> throw e
     }

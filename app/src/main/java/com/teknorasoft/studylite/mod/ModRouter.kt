@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import com.teknorasoft.studylite.core.Fmt
+import com.teknorasoft.studylite.core.Updater
+import com.teknorasoft.studylite.ui.UpdateActivity
 import com.teknorasoft.studylite.ui.ScreenActivity
 import com.teknorasoft.studylite.ui.WebFragment
 import org.json.JSONObject
@@ -24,6 +26,7 @@ object ModRouter {
         try { Class.forName("$PKG.$modname.ModFragment") as Class<out Fragment> } catch (e: ClassNotFoundException) { null }
 
     fun open(ctx: Context, module: JSONObject, courseId: Int, crumb: CharSequence? = null) {
+        if (Updater.required) return UpdateActivity.open(ctx)
         val title = Fmt.html(module.optString("name"))
         val cls = screen(module.optString("modname"))
         if (cls != null) {

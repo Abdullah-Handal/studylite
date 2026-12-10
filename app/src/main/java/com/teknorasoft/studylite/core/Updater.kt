@@ -1,9 +1,17 @@
 package com.teknorasoft.studylite.core
 
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageInstaller
+import android.os.Build
+import android.widget.Toast
 import com.teknorasoft.studylite.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -25,6 +33,9 @@ class UpdateInfo(
     val notesEn: String,
 )
 
+/** Thrown by Api while an update is required: the online parts stop, saved copies still show. */
+class UpdateRequiredException : IOException("update required")
+
 /** The newest version (from update.json on the latest GitHub release) cannot be installed: bad file or phone refused. */
 class UpdateException(message: String) : IOException(message)
 
@@ -34,7 +45,6 @@ class UpdateException(message: String) : IOException(message)
  * shows offline and a captive-portal page never changes anything.
  */
 object Updater {
-    const val RELEASES_PAGE = "https://github.com/Abdullah-Handal/studylite/releases/latest"
     private const val EVERY_MS = 20 * 3600 * 1000L
     private lateinit var p: SharedPreferences
     private lateinit var dir: File
@@ -83,7 +93,9 @@ object Updater {
             o.getInt("versionCode"), o.getString("versionName"), o.optInt("minVersionCode", 0),
             o.getString("apk"), o.getString("sha256"), notes?.optString("ar").orEmpty(), notes?.optString("en").orEmpty(),
         )
-        require(i.code > 0 && i.apk.startsWith("https://") && validSha(i.sha256)) { "bad update.json" }
+        // debug builds may test against a local http server; the real feed is https only
+        val secure = i.apk.startsWith("https://") || (BuildConfig.DEBUG && i.apk.startsWith("http://localhost"))
+        require(i.code > 0 && secure && validSha(i.sha256)) { "bad update.json" }
         return i
     }
 
@@ -116,7 +128,7 @@ object Updater {
         f
     }
 
-    private fun fetch(url: String, f: File, onProgress: (Long, Long) -> Unit) {
+    private suspend fun fetch(url: String, f: File, onProgress: (Long, Long) -> Unit) {
         val have = if (f.exists()) f.length() else 0L
         val req = Request.Builder().url(url).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
         Api.http.newCall(req).execute().use { r ->
@@ -130,6 +142,7 @@ object Updater {
                 body.byteStream().use { input ->
                     val buf = ByteArray(32 * 1024)
                     while (true) {
+                        currentCoroutineContext().ensureActive() // Cancel stops here; the part written so far is kept
                         val n = input.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n)
@@ -137,6 +150,34 @@ object Updater {
                         onProgress(done, total)
                     }
                 }
+            }
+        }
+    }
+
+    /** Hands the APK to Android's installer (PackageInstaller works from Android 5; a content:// link does not). */
+    suspend fun install(ctx: Context, f: File) = withContext(Dispatchers.IO) {
+        val app = ctx.applicationContext
+        val pi = app.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply { setSize(f.length()) }
+        val id = pi.createSession(params)
+        pi.openSession(id).use { s ->
+            s.openWrite("base.apk", 0, f.length()).use { out -> f.inputStream().use { it.copyTo(out) }; s.fsync(out) }
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+            s.commit(PendingIntent.getBroadcast(app, id, Intent(app, InstallResult::class.java), flags).intentSender)
+        }
+    }
+
+    /** The installer's answer: show its confirm screen, or say why it failed. On success the app restarts as the new version. */
+    class InstallResult : BroadcastReceiver() {
+        override fun onReceive(ctx: Context, intent: Intent) {
+            when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+                PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                    @Suppress("DEPRECATION") val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                    ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                PackageInstaller.STATUS_SUCCESS -> Unit
+                else -> Toast.makeText(ctx, ctx.getString(com.teknorasoft.studylite.R.string.update_install_failed,
+                    intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()), Toast.LENGTH_LONG).show()
             }
         }
     }

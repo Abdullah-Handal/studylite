@@ -123,6 +123,7 @@ object Api {
     }
 
     private suspend fun post(url: String, body: RequestBody, tries: Int = 3): String {
+        if (Updater.required) throw UpdateRequiredException()
         var wait = 1000L
         repeat(tries) { attempt ->
             try {
