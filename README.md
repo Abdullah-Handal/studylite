@@ -1,23 +1,59 @@
-# StudyLite
+<p align="center">
+  <img src="docs/logo.png" width="180" alt="StudyLite logo">
+</p>
 
-A light Android app for the Moodle sites students in Gaza already use: your courses, what is due, course
-material and your account, in Arabic first. Messages, notifications and the calendar are coming.
+<p align="center">
+  A light Android app for the Moodle sites students in Gaza already use.<br>
+  Your courses, what is due, course material and your account, in Arabic first.
+</p>
 
-Built for old phones and weak, often cut networks:
+<p align="center">
+  <a href="../../releases/latest/download/StudyLite.apk"><img src="https://img.shields.io/badge/Download-Android%20APK-1565C0?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android APK"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home-ar.png" width="200" alt="Home screen in Arabic: notifications, calendar and the work you have to do">
+  <img src="docs/screenshots/course-ar.png" width="200" alt="A course in Arabic: its sections and activities">
+  <img src="docs/screenshots/colleges-ar.png" width="200" alt="Choose your college from a list with logos">
+</p>
+
+## Built for old phones and weak networks
 
 - Runs on Android 5 and newer.
 - Opens offline with what it saved last time.
-- Uses little data, and can be set to download on Wi-Fi only.
-- No site address to type: Gaza colleges are listed by name.
+- Uses little data. You can set downloads to Wi-Fi only, and the Me tab shows how much internet the app has used.
+- No site address to type: Gaza colleges are listed by name and logo.
+- If your sign-in expires, your saved courses stay. Sign in again and carry on.
+- On a shared phone, when a different student signs in, the previous student's saved files are deleted first.
+- Updates install from inside the app. You see what is new, the download shows how many MB are left and the speed,
+  and a cut download continues from where it stopped.
 
-StudyLite is not made by Moodle. It talks to your school's Moodle site through the same web services the
-official Moodle app uses, so it works only where the school allows mobile sign-in.
+Messages, notifications and the calendar are coming.
 
-## Download
+## Install
 
-Get the latest APK from [Releases](../../releases/latest).
+1. Tap **Download** above on your phone.
+2. Open the downloaded file. If Android asks to allow installs from your browser or from unknown sources, allow
+   it. It asks only the first time.
+3. Open StudyLite, pick your college and sign in with the username and password you use on your college's site.
 
-## Build
+StudyLite works only where your college allows mobile sign-in, the same setting the official Moodle app needs.
+It is not made by Moodle.
+
+## More screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home-en.png" width="200" alt="Home screen in English">
+  <img src="docs/screenshots/course-en.png" width="200" alt="A course in English with a section opened">
+  <img src="docs/screenshots/me-en.png" width="200" alt="Me tab: account, Wi-Fi only downloads and internet used">
+  <img src="docs/screenshots/update-ar.png" width="200" alt="Update page while downloading: MB done and speed">
+</p>
+
+Screenshots use the public Moodle demo site, not a real student's account.
+
+All versions are on the [Releases](../../releases) page.
+
+## For developers
 
 Needs JDK 17, the Android SDK and Gradle 8.11:
 
@@ -25,9 +61,9 @@ Needs JDK 17, the Android SDK and Gradle 8.11:
 gradle assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Unit tests: `gradle testDebugUnitTest`.
 
-## License
+### License
 
 GPL-3.0. See [LICENSE](LICENSE).
 
