@@ -73,6 +73,8 @@ class WebFragment : Fragment() {
      * Moodle allows one autologin every 6 minutes; in between, the cookie from the last one is still there.
      */
     private suspend fun signIn(url: String) {
+        // web mode: the cookie is already in the web view; this call signs in again if the session ended
+        if (Session.web) return runCatching { Api.call("core_session_time_remaining", cache = false) }.let { }
         val pt = Session.privateToken ?: return
         if (System.currentTimeMillis() - Session.lastAutologin < AUTOLOGIN_GAP_MS) return
         runCatching {

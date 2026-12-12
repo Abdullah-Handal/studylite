@@ -93,7 +93,7 @@ class HomeFragment : ListScreen() {
             val last = c.optLong("lastaccess")
             out += Row(
                 name,
-                subtitle = if (last > 0) getString(R.string.home_last_visit, Fmt.relative(last)) else getString(R.string.home_not_opened),
+                subtitle = if (!c.has("lastaccess")) null else if (last > 0) getString(R.string.home_last_visit, Fmt.relative(last)) else getString(R.string.home_not_opened),
                 badge = Fmt.initials(name),
                 badgeColor = Brand.tile(id),
                 progress = if (c.isNull("progress")) -1 else c.optDouble("progress").toInt(),

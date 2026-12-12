@@ -20,6 +20,7 @@ import com.teknorasoft.studylite.core.Fmt
 import com.teknorasoft.studylite.core.HttpStatusException
 import com.teknorasoft.studylite.core.MoodleException
 import com.teknorasoft.studylite.core.UpdateRequiredException
+import com.teknorasoft.studylite.core.Secret
 import com.teknorasoft.studylite.core.Session
 import com.teknorasoft.studylite.core.Sites
 import com.teknorasoft.studylite.databinding.ActivityLoginBinding
@@ -32,6 +33,9 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var b: ActivityLoginBinding
     private var site = ""
     private var busy = false
+    /** The site turned the app service off: sign in through its web login (Web.kt). */
+    private var webMode = false
+    private var siteName = ""
     private val backToSites = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = showSites()
     }
@@ -108,8 +112,10 @@ class LoginActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val cfg = Api.publicConfig(url)
-                if (cfg.optInt("typeoflogin", 1) != 1) say(getString(R.string.login_browser_soon))
-                else showForm(url, Fmt.html(cfg.optString("sitename")).ifEmpty { Fmt.host(url) })
+                webMode = cfg.optInt("enablemobilewebservice", 1) == 0
+                siteName = Fmt.html(cfg.optString("sitename")).ifEmpty { Fmt.host(url) }
+                if (!webMode && cfg.optInt("typeoflogin", 1) != 1) say(getString(R.string.login_browser_soon))
+                else showForm(url, siteName)
             } catch (e: Exception) {
                 say(errorText(e))
             } finally {
@@ -128,17 +134,40 @@ class LoginActivity : AppCompatActivity() {
         val oldUser = Session.userId
         lifecycleScope.launch {
             try {
-                val (token, privateToken) = Api.login(site, user, pass)
-                Session.site = site
-                Session.token = token
-                Session.privateToken = privateToken
-                val info = Api.call("core_webservice_get_site_info", cache = false).obj
-                val uid = info.getInt("userid")
+                var uid = 0
+                if (!webMode) {
+                    try {
+                        val (token, privateToken) = Api.login(site, user, pass)
+                        Session.site = site
+                        Session.token = token
+                        Session.privateToken = privateToken
+                        val info = Api.call("core_webservice_get_site_info", cache = false).obj
+                        uid = info.getInt("userid")
+                        Session.siteName = Fmt.html(info.optString("sitename"))
+                        Session.fullName = info.optString("fullname")
+                    } catch (e: MoodleException) {
+                        // the site turned the app service off (also reached from "sign in again", which skips pick())
+                        if (e.code != "enablewsdescription") throw e
+                        webMode = true
+                    }
+                }
+                if (webMode) {
+                    val signed = Api.webLogin(site, user, pass)
+                    uid = signed.userId
+                    Session.site = site
+                    Session.web = true
+                    Session.sesskey = signed.sesskey
+                    Session.webUser = user
+                    Session.secret = Secret.seal(pass)
+                    Session.siteName = siteName.ifEmpty { Session.siteName }.ifEmpty { Fmt.host(site) }
+                    Session.fullName = runCatching {
+                        Api.call("core_user_get_users_by_field", mapOf("field" to "id", "values" to listOf(uid)), cache = false)
+                            .arr.getJSONObject(0).optString("fullname")
+                    }.getOrDefault("")
+                }
                 // kept files belong to the expired user; someone else signing in must not see them
-                if (oldSite.isNotEmpty() && (oldSite != site || oldUser != uid)) Session.wipeFiles()
+                if (oldSite.isNotEmpty() && (oldSite != site || oldUser != uid)) Session.wipeFiles(cookies = !webMode) // web mode: the cookie is the new sign-in
                 Session.userId = uid
-                Session.siteName = Fmt.html(info.optString("sitename"))
-                Session.fullName = info.optString("fullname")
                 b.pass.text = null
                 startActivity(Intent(this@LoginActivity, MainActivity::class.java))
                 finish()

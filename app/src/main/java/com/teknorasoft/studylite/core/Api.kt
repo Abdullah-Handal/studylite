@@ -43,6 +43,7 @@ object Api {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
+        .cookieJar(Web.Cookies) // web mode only
         // Moodle serves app-only calls (autologin key, some settings) only to a "MoodleMobile" user agent
         .addInterceptor { it.proceed(it.request().newBuilder().header("User-Agent", USER_AGENT).build()) }
         .addNetworkInterceptor { chain ->
@@ -78,6 +79,12 @@ object Api {
             return@withContext ApiResult(parse(file.readText()), true, System.currentTimeMillis() - file.lastModified(), false)
         }
         try {
+            if (Session.web) {
+                if (Updater.required) throw UpdateRequiredException()
+                val text = Web.call(fn, params)
+                if (cache) file.writeText(text)
+                return@withContext ApiResult(parse(text), false, 0, false)
+            }
             val body = FormBody.Builder().apply {
                 add("wstoken", Session.token ?: "")
                 add("wsfunction", fn)
@@ -94,6 +101,9 @@ object Api {
             else throw e
         }
     }
+
+    /** Web-mode sign-in (Web.login) off the main thread. */
+    suspend fun webLogin(site: String, username: String, password: String) = withContext(Dispatchers.IO) { Web.login(site, username, password) }
 
     /** Username/password login (login type 1). Returns token and private token. */
     suspend fun login(site: String, username: String, password: String): Pair<String, String?> = withContext(Dispatchers.IO) {
@@ -118,6 +128,7 @@ object Api {
 
     /** Adds the token to a pluginfile URL so files download without a browser session. */
     fun fileUrl(url: String): String {
+        if (Session.web) return url // the session cookie signs it
         val u = url.replace("/pluginfile.php/", "/webservice/pluginfile.php/")
         return u + (if ('?' in u) "&" else "?") + "token=" + (Session.token ?: "")
     }

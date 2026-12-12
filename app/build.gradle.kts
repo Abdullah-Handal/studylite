@@ -15,8 +15,8 @@ android {
         targetSdk = 35
         // bump both for every release; -PversionCode/-PversionName override them for update tests only
         // v0.1 is code 2: code 1 stays free for a release-signed test build that updates to the first release
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 2
-        versionName = (project.findProperty("versionName") as String?) ?: "0.1"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 3
+        versionName = (project.findProperty("versionName") as String?) ?: "0.2"
         // where new versions are announced; a debug build can point elsewhere: -PupdateUrl=http://...
         val feed = (project.findProperty("updateUrl") as String?)
             ?: "https://github.com/Abdullah-Handal/studylite/releases/latest/download/update.json"
@@ -65,4 +65,5 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // JSON: Android's built-in org.json, no extra library.
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303") // the real org.json for JVM tests (Android's is a stub there)
 }

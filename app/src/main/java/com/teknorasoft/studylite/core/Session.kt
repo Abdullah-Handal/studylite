@@ -43,12 +43,26 @@ object Session {
     var bytesUsed: Long
         get() = p.getLong("bytes", 0)
         set(v) = p.edit().putLong("bytes", v).apply()
+    /** Web mode (Web.kt): the site turned the app service off; signed in through its login page. */
+    var web: Boolean
+        get() = p.getBoolean("web", false)
+        set(v) = p.edit().putBoolean("web", v).apply()
+    var sesskey: String?
+        get() = p.getString("sesskey", null)
+        set(v) = p.edit().putString("sesskey", v).apply()
+    var webUser: String
+        get() = p.getString("webuser", "") ?: ""
+        set(v) = p.edit().putString("webuser", v).apply()
+    /** Web-mode password sealed by Secret (Android Keystore); null on Android 5. */
+    var secret: String?
+        get() = p.getString("secret", null)
+        set(v) = p.edit().putString("secret", v).apply()
     /** Moodle allows one autologin every 6 minutes. */
     var lastAutologin: Long
         get() = p.getLong("autologin", 0)
         set(v) = p.edit().putLong("autologin", v).apply()
 
-    val loggedIn get() = token != null && site.isNotEmpty()
+    val loggedIn get() = (token != null || web) && site.isNotEmpty()
 
     /** Phones are shared: the next user must not see this user's saved pages, files or web sign-in. */
     fun logout() {
@@ -63,14 +77,14 @@ object Session {
     /** Site said the token is no longer valid (password changed, school reset sign-ins): sign in again,
      *  keep site, user and saved copies. A different person signing in next gets wipeFiles() at login. */
     fun expire() {
-        p.edit().remove("token").remove("privatetoken").apply()
+        p.edit().remove("token").remove("privatetoken").remove("web").remove("sesskey").remove("secret").apply()
         clearCookies()
     }
 
-    fun wipeFiles() {
+    fun wipeFiles(cookies: Boolean = true) {
         File(app.filesDir, "api").listFiles()?.forEach { it.delete() }
         File(app.filesDir, "downloads").deleteRecursively()
-        clearCookies()
+        if (cookies) clearCookies()
     }
 
     private fun clearCookies() {
