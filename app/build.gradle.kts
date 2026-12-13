@@ -15,8 +15,8 @@ android {
         targetSdk = 35
         // bump both for every release; -PversionCode/-PversionName override them for update tests only
         // v0.1 is code 2: code 1 stays free for a release-signed test build that updates to the first release
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 3
-        versionName = (project.findProperty("versionName") as String?) ?: "0.2"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 4
+        versionName = (project.findProperty("versionName") as String?) ?: "0.3"
         // where new versions are announced; a debug build can point elsewhere: -PupdateUrl=http://...
         val feed = (project.findProperty("updateUrl") as String?)
             ?: "https://github.com/Abdullah-Handal/studylite/releases/latest/download/update.json"
