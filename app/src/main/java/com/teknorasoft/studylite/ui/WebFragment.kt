@@ -8,18 +8,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.teknorasoft.studylite.R
 import com.teknorasoft.studylite.core.Api
 import com.teknorasoft.studylite.core.Session
+import com.teknorasoft.studylite.databinding.FragmentWebBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import java.io.IOException
 import java.net.URLEncoder
 
 /** Shows a Moodle page that has no native screen (quiz, H5P, SCORM...), signed in through Moodle autologin. */
@@ -30,16 +35,38 @@ class WebFragment : Fragment() {
     }
 
     private var web: WebView? = null
+    private var b: FragmentWebBinding? = null
+    private var shown = false // the first page has been drawn; later pages keep the old one up while they load
+    private var failed = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val w = WebView(requireContext())
+        val b = FragmentWebBinding.inflate(inflater, container, false).also { this.b = it }
+        b.loading.loadingTitle.setText(R.string.loading_page)
+        b.loading.loadingBar.isIndeterminate = true
+        b.loading.loadingCancel.setOnClickListener { requireActivity().finish() }
+        b.retry.setOnClickListener { start() }
+        val w = b.web
         w.settings.javaScriptEnabled = true
         w.settings.domStorageEnabled = true
         w.settings.userAgentString = w.settings.userAgentString + " MoodleMobile" // see Api.USER_AGENT
         w.settings.builtInZoomControls = true
         w.settings.displayZoomControls = false
-        w.webViewClient = WebViewClient()
+        w.webViewClient = object : WebViewClient() {
+            override fun onPageCommitVisible(view: WebView, url: String) = drawn() // API 23+: the first paint
+            override fun onPageFinished(view: WebView, url: String) = drawn() // API 21-22, and a backstop
+
+            @Deprecated("Deprecated in Java") // the only form on API 21-22; on 23+ WebView calls it for the main frame only
+            override fun onReceivedError(view: WebView, errorCode: Int, description: String?, failingUrl: String?) {
+                if (!shown) showFailed() // a link inside the page failed: WebView shows its own error page there
+            }
+
+            // a crashed or killed page renderer would otherwise close the whole app (it is shared with every web view)
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                activity?.finish()
+                return true
+            }
+        }
         w.setDownloadListener { url, _, _, _, _ ->
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         }
@@ -50,20 +77,37 @@ class WebFragment : Fragment() {
                 if (v != null && v.canGoBack()) v.goBack() else { isEnabled = false; requireActivity().onBackPressedDispatcher.onBackPressed() }
             }
         })
-        return w
+        return b.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) = start()
+
+    /** Signs in, then loads the page behind the loading screen; again from "Try again". */
+    private fun start() {
         val url = requireArguments().getString("url") ?: return
+        shown = false
+        failed = false
+        b?.let { it.error.visibility = View.GONE; it.loading.root.visibility = View.VISIBLE }
         viewLifecycleOwner.lifecycleScope.launch {
-            signIn(url)
-            web?.loadUrl(url)
+            if (signIn(url)) web?.loadUrl(url) else showFailed()
         }
+    }
+
+    private fun showFailed() {
+        failed = true
+        b?.let { it.loading.root.visibility = View.GONE; it.error.visibility = View.VISIBLE }
+    }
+
+    private fun drawn() {
+        if (failed || shown) return
+        shown = true
+        b?.loading?.root?.visibility = View.GONE
     }
 
     override fun onDestroyView() {
         web?.destroy()
         web = null
+        b = null
         super.onDestroyView()
     }
 
@@ -72,11 +116,14 @@ class WebFragment : Fragment() {
      * session cookie into the web view without "SameSite=None": WebView/Chrome 51-66 (old phones) drop such cookies.
      * Moodle allows one autologin every 6 minutes; in between, the cookie from the last one is still there.
      */
-    private suspend fun signIn(url: String) {
-        // web mode: the cookie is already in the web view; this call signs in again if the session ended
-        if (Session.web) return runCatching { Api.call("core_session_time_remaining", cache = false) }.let { }
-        val pt = Session.privateToken ?: return
-        if (System.currentTimeMillis() - Session.lastAutologin < AUTOLOGIN_GAP_MS) return
+    private suspend fun signIn(url: String): Boolean {
+        // web mode: the cookie is already in the web view; this call signs in again if the session ended.
+        // Unreachable site: the page would only open on the site's login form (the session may be gone), so stop here.
+        if (Session.web) return try {
+            Api.call("core_session_time_remaining", cache = false); true
+        } catch (e: CancellationException) { throw e } catch (e: IOException) { false } catch (e: Exception) { true }
+        val pt = Session.privateToken ?: return true
+        if (System.currentTimeMillis() - Session.lastAutologin < AUTOLOGIN_GAP_MS) return true
         runCatching {
             val o = Api.call("tool_mobile_get_autologin_key", mapOf("privatetoken" to pt), cache = false).obj
             Session.lastAutologin = System.currentTimeMillis()
@@ -90,5 +137,6 @@ class WebFragment : Fragment() {
             cookies.forEach { cm.setCookie(Session.site, it.replace(Regex(";\\s*SameSite=None", RegexOption.IGNORE_CASE), "")) }
             cm.flush()
         }
+        return true
     }
 }

@@ -56,8 +56,8 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
         b.list.adapter = adapter
         b.swipe.setColorSchemeColors(Brand.color(requireContext()))
         b.swipe.setOnRefreshListener { load(true) }
-        b.loadingTitle.setText(loadingText)
-        b.loadingCancel.setOnClickListener { cancel() }
+        b.loading.loadingTitle.setText(loadingText)
+        b.loading.loadingCancel.setOnClickListener { cancel() }
         load(false)
     }
 
@@ -73,7 +73,7 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
             fromCache = false; offline = false; oldestMs = 0; step = 0
             if (adapter.rows.isEmpty()) {
                 b.empty.visibility = View.GONE
-                b.loading.visibility = View.VISIBLE
+                b.loading.root.visibility = View.VISIBLE
             } else if (refresh) b.swipe.isRefreshing = true
             try {
                 val list = rows(refresh)
@@ -85,7 +85,7 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
                     b.banner.visibility = View.VISIBLE
                 } else b.banner.visibility = View.GONE
                 if (!refresh && fromCache && oldestMs > STALE_MS) {
-                    this@ListScreen.b?.loading?.visibility = View.GONE
+                    this@ListScreen.b?.loading?.root?.visibility = View.GONE
                     load(true)
                     return@launch
                 }
@@ -99,25 +99,25 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
             } catch (e: IOException) {
                 showError(getString(if (e is UpdateRequiredException) R.string.update_required_short else R.string.error_no_connection))
             } finally {
-                this@ListScreen.b?.let { it.swipe.isRefreshing = false; it.loading.visibility = View.GONE }
+                this@ListScreen.b?.let { it.swipe.isRefreshing = false; it.loading.root.visibility = View.GONE }
             }
         }
     }
 
     private fun showStep(n: Int) {
         val b = b ?: return
-        b.loadingStep.text = getString(R.string.loading_step, minOf(n, steps), steps)
-        b.loadingStep.visibility = if (steps > 1) View.VISIBLE else View.GONE
+        b.loading.loadingStep.text = getString(R.string.loading_step, minOf(n, steps), steps)
+        b.loading.loadingStep.visibility = if (steps > 1) View.VISIBLE else View.GONE
         // one step: the bar moves on its own; several: it fills step by step
-        b.loadingBar.isIndeterminate = steps <= 1
-        if (steps > 1) b.loadingBar.setProgressCompat((n - 1) * 100 / steps + 100 / (2 * steps), false)
+        b.loading.loadingBar.isIndeterminate = steps <= 1
+        if (steps > 1) b.loading.loadingBar.setProgressCompat((n - 1) * 100 / steps + 100 / (2 * steps), false)
     }
 
     /** Inner pages go back; a tab stays and says how to try again. */
     private fun cancel() {
         job?.cancel()
         val b = b ?: return
-        b.loading.visibility = View.GONE
+        b.loading.root.visibility = View.GONE
         if (activity is ScreenActivity) requireActivity().finish()
         else if (adapter.rows.isEmpty()) { b.empty.setText(R.string.loading_cancelled); b.empty.visibility = View.VISIBLE }
     }
