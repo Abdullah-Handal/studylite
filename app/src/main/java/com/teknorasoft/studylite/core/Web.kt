@@ -125,7 +125,7 @@ object Web {
         }
 
         fun args(fn: String, params: Map<String, Any?>): JSONObject = when (fn) {
-            "core_enrol_get_users_courses" -> JSONObject().put("classification", "all").put("limit", 0).put("offset", 0)
+            "core_enrol_get_users_courses" -> JSONObject().put("classification", "allincludinghidden").put("limit", 0).put("offset", 0)
                 .put("sort", "ul.timeaccess desc")
             "core_course_get_contents" -> JSONObject().put("courseid", params["courseid"])
             else -> JSONObject(params)

@@ -45,6 +45,11 @@ class WebShapesTest {
         assertEquals("core_course_get_enrolled_courses_by_timeline_classification", Web.Shapes.method("core_enrol_get_users_courses"))
     }
 
+    /** 'all' leaves out courses the student removed from view on the website; the app service returns them. */
+    @Test fun coursesIncludeRemovedFromView() {
+        assertEquals("allincludinghidden", Web.Shapes.args("core_enrol_get_users_courses", emptyMap()).getString("classification"))
+    }
+
     @Test fun otherCallsPassThrough() {
         val p = mapOf("timesortfrom" to 5L, "limitnum" to 20)
         assertEquals(5L, Web.Shapes.args("core_calendar_get_action_events_by_timesort", p).getLong("timesortfrom"))
