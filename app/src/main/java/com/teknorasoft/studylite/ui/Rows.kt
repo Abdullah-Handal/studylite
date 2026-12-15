@@ -2,6 +2,9 @@ package com.teknorasoft.studylite.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -78,7 +81,11 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         val click = r.onClick?.let { f -> View.OnClickListener { f() } }
         when (r.kind) {
             Row.HEADER -> RowHeaderBinding.bind(v).title.text = r.title
-            Row.NOTE -> RowNoteBinding.bind(v).text.text = r.title
+            Row.NOTE -> RowNoteBinding.bind(v).text.apply {
+                // set first: it makes the links in the text tappable
+                movementMethod = if ((r.title as? Spanned)?.getSpans(0, r.title.length, ClickableSpan::class.java).isNullOrEmpty()) null else LinkMovementMethod.getInstance()
+                text = r.title
+            }
             Row.HELLO -> RowHelloBinding.bind(v).apply {
                 title.text = r.title
                 subtitle.text = r.subtitle

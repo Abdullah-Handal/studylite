@@ -1,14 +1,13 @@
 package com.teknorasoft.studylite.ui
 
 import android.annotation.SuppressLint
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
@@ -17,6 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.teknorasoft.studylite.R
 import com.teknorasoft.studylite.core.Api
+import com.teknorasoft.studylite.core.Links
 import com.teknorasoft.studylite.core.Session
 import com.teknorasoft.studylite.databinding.FragmentWebBinding
 import kotlinx.coroutines.CancellationException
@@ -53,6 +53,13 @@ class WebFragment : Fragment() {
         w.settings.builtInZoomControls = true
         w.settings.displayZoomControls = false
         w.webViewClient = object : WebViewClient() {
+            // API 24+; a frame inside the page (video, H5P) may load other sites in place
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                request.isForMainFrame && leave(request.url.toString())
+
+            @Deprecated("Deprecated in Java") // the only form on API 21-23
+            override fun shouldOverrideUrlLoading(view: WebView, url: String) = leave(url)
+
             override fun onPageCommitVisible(view: WebView, url: String) = drawn() // API 23+: the first paint
             override fun onPageFinished(view: WebView, url: String) = drawn() // API 21-22, and a backstop
 
@@ -67,8 +74,9 @@ class WebFragment : Fragment() {
                 return true
             }
         }
-        w.setDownloadListener { url, _, _, _, _ ->
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        w.setDownloadListener { url, agent, disposition, mime, _ ->
+            Links.download(requireContext(), url, agent, disposition, mime)
+            closeIfEmpty()
         }
         web = w
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
@@ -91,6 +99,19 @@ class WebFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             if (signIn(url)) web?.loadUrl(url) else showFailed()
         }
+    }
+
+    /** Another site or app: opens there, not here. */
+    private fun leave(url: String): Boolean {
+        if (!Links.leaves(url, Session.site, requireArguments().getString("url").orEmpty())) return false
+        Links.openOutside(requireContext(), url)
+        closeIfEmpty()
+        return true
+    }
+
+    /** The item itself was a link or a file: no page will ever be drawn, so do not leave the loading screen up. */
+    private fun closeIfEmpty() {
+        if (!shown) activity?.finish()
     }
 
     private fun showFailed() {

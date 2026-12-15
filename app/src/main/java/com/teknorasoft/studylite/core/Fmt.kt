@@ -1,7 +1,11 @@
 package com.teknorasoft.studylite.core
 
 import android.net.Uri
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.format.DateUtils
+import android.text.style.URLSpan
+import android.view.View
 import androidx.core.text.BidiFormatter
 import androidx.core.text.HtmlCompat
 import androidx.core.text.TextDirectionHeuristicsCompat
@@ -11,6 +15,24 @@ object Fmt {
     /** Moodle sends HTML in names and summaries; images are dropped (no data spent on them). */
     fun html(s: String?): String =
         if (s.isNullOrBlank()) "" else HtmlCompat.fromHtml(s, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().replace("\uFFFC", "").trim()
+
+    /** html() that keeps its links tappable; open gets the address. */
+    fun htmlLinks(s: String?, open: (String) -> Unit): CharSequence {
+        if (s.isNullOrBlank()) return ""
+        val t = SpannableStringBuilder(HtmlCompat.fromHtml(s, HtmlCompat.FROM_HTML_MODE_COMPACT))
+        for (i in t.length - 1 downTo 0) if (t[i] == '\uFFFC') t.delete(i, i + 1)
+        for (u in t.getSpans(0, t.length, URLSpan::class.java)) {
+            val from = t.getSpanStart(u)
+            val to = t.getSpanEnd(u)
+            t.removeSpan(u)
+            if (from < to) t.setSpan(link(u.url, open), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return t.trim()
+    }
+
+    fun link(url: String, open: (String) -> Unit) = object : URLSpan(url) {
+        override fun onClick(widget: View) = open(url)
+    }
 
     fun percent(p: Int): String = String.format(Locale.getDefault(), "%d%%", p)
 

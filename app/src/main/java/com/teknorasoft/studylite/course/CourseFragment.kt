@@ -1,7 +1,11 @@
 package com.teknorasoft.studylite.course
 
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import com.teknorasoft.studylite.R
 import com.teknorasoft.studylite.core.Fmt
+import com.teknorasoft.studylite.core.Links
+import com.teknorasoft.studylite.core.Session
 import com.teknorasoft.studylite.mod.ModRouter
 import com.teknorasoft.studylite.ui.Brand
 import com.teknorasoft.studylite.ui.ListScreen
@@ -33,6 +37,7 @@ class CourseFragment : ListScreen() {
             opened = true
             list.firstOrNull { (it.optJSONArray("modules")?.length() ?: 0) > 0 }?.let { open += it.optInt("section") }
         }
+        val openLink = { url: String -> Links.open(requireContext(), url, requireArguments().getString("name").orEmpty(), crumb) }
         val out = mutableListOf<Row>()
         for (s in list) {
             val num = s.optInt("section")
@@ -47,12 +52,16 @@ class CourseFragment : ListScreen() {
                 onClick = { if (!open.add(num)) open.remove(num); load(false) },
             )
             if (!isOpen) continue
-            Fmt.html(s.optString("summary")).takeIf { it.isNotEmpty() }?.let { out += Row(it, kind = Row.NOTE) }
+            Fmt.htmlLinks(s.optString("summary"), openLink).takeIf { it.isNotEmpty() }?.let { out += Row(it, kind = Row.NOTE) }
             for (j in 0 until mods.length()) {
                 val m = mods.getJSONObject(j)
                 val mod = m.optString("modname")
                 if (mod == "label") {
-                    Fmt.html(m.optString("description")).takeIf { it.isNotEmpty() }?.let { out += Row(it, kind = Row.NOTE) }
+                    var note = Fmt.htmlLinks(m.optString("description"), openLink)
+                    // web mode gets only the first words of a note, without its links: the rest is on the course page
+                    if (Session.web) note = SpannableStringBuilder(note).append("\n").append(getString(R.string.note_open),
+                        Fmt.link("${Session.site}/course/view.php?id=$courseId&section=$num#module-${m.optInt("id")}", openLink), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    if (note.isNotEmpty()) out += Row(note, kind = Row.NOTE)
                     continue
                 }
                 val label = ModRouter.label(ctx, mod)

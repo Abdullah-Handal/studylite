@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
+import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
@@ -73,5 +74,14 @@ object Files {
         }
     }
 
-    fun usedBytes(ctx: Context): Long = dir(ctx).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+    /** Where the phone's download service saves files offered by a web page (Links.download). Null: no shared storage now. */
+    private fun pageDir(ctx: Context): File? = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+
+    fun usedBytes(ctx: Context): Long = listOfNotNull(dir(ctx), pageDir(ctx))
+        .sumOf { d -> d.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+
+    fun wipe(ctx: Context) {
+        dir(ctx).deleteRecursively()
+        pageDir(ctx)?.deleteRecursively()
+    }
 }

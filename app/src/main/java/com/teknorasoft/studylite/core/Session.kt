@@ -83,7 +83,7 @@ object Session {
 
     fun wipeFiles(cookies: Boolean = true) {
         File(app.filesDir, "api").listFiles()?.forEach { it.delete() }
-        File(app.filesDir, "downloads").deleteRecursively()
+        Files.wipe(app)
         if (cookies) clearCookies()
     }
 
