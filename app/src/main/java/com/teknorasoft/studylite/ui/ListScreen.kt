@@ -16,6 +16,7 @@ import com.teknorasoft.studylite.core.Session
 import com.teknorasoft.studylite.databinding.FragmentListBinding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -39,12 +40,15 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
     /** Text of the loading screen, e.g. "Loading your courses". */
     open val loadingText: Int = R.string.loading_page
 
+    /** True after a pass that showed the list without a part it still has to fetch: rows() runs once more. */
+    protected open fun more(): Boolean = false
+
     /** Number of api() calls rows() makes, for "Step 1 of 2". */
     open val steps: Int = 1
 
-    protected suspend fun api(fn: String, params: Map<String, Any?> = emptyMap(), refresh: Boolean = false, key: String? = null): ApiResult {
-        showStep(++step)
-        val r = Api.call(fn, params, refresh, key = key)
+    protected suspend fun api(fn: String, params: Map<String, Any?> = emptyMap(), refresh: Boolean = false, key: String? = null, cachedOnly: Boolean = false): ApiResult {
+        if (!cachedOnly) showStep(++step)
+        val r = Api.call(fn, params, refresh, key = key, cachedOnly = cachedOnly)
         if (r.fromCache) { fromCache = true; oldestMs = maxOf(oldestMs, r.ageMs) }
         if (r.offline) offline = true
         return r
@@ -75,6 +79,8 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
                 b.empty.visibility = View.GONE
                 b.loading.root.visibility = View.VISIBLE
             } else if (refresh) b.swipe.isRefreshing = true
+            // a reload with the list on screen (a section opened in web mode fetches its texts): show the wait when it is slow
+            val slow = if (!refresh && adapter.rows.isNotEmpty()) launch { delay(300); this@ListScreen.b?.swipe?.isRefreshing = true } else null
             try {
                 val list = rows(refresh)
                 adapter.rows = list
@@ -89,6 +95,10 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
                     load(true)
                     return@launch
                 }
+                if (more()) {
+                    load(false)
+                    return@launch
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: MoodleException) {
@@ -99,6 +109,7 @@ abstract class ListScreen : Fragment(R.layout.fragment_list) {
             } catch (e: IOException) {
                 showError(getString(if (e is UpdateRequiredException) R.string.update_required_short else R.string.error_no_connection))
             } finally {
+                slow?.cancel()
                 this@ListScreen.b?.let { it.swipe.isRefreshing = false; it.loading.root.visibility = View.GONE }
             }
         }

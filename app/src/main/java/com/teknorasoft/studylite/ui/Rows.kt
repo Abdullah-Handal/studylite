@@ -18,6 +18,7 @@ import com.teknorasoft.studylite.databinding.RowDueBinding
 import com.teknorasoft.studylite.databinding.RowHeaderBinding
 import com.teknorasoft.studylite.databinding.RowHelloBinding
 import com.teknorasoft.studylite.databinding.RowItemBinding
+import com.teknorasoft.studylite.databinding.RowItemNoteBinding
 import com.teknorasoft.studylite.databinding.RowNoteBinding
 import com.teknorasoft.studylite.databinding.RowSectionBinding
 
@@ -26,6 +27,7 @@ import com.teknorasoft.studylite.databinding.RowSectionBinding
  * ITEM: icon square + title + subtitle + meta, in a white card; consecutive ITEMs share one card.
  * HELLO: big page title. HEADER: group title. NOTE: plain text.
  * DUE: orange card with a button (meta = small tag, action = button text). SECTION: course section, tap to open/close.
+ * ITEM_NOTE: the teacher's text under the ITEM above it, in the same card: two lines until open (onClick toggles).
  */
 data class Row(
     val title: CharSequence,
@@ -50,6 +52,7 @@ data class Row(
         const val HELLO = 4
         const val DUE = 5
         const val SECTION = 6
+        const val ITEM_NOTE = 7
     }
 }
 
@@ -69,6 +72,7 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             Row.HELLO -> RowHelloBinding.inflate(inf, parent, false).root
             Row.DUE -> RowDueBinding.inflate(inf, parent, false).root
             Row.SECTION -> RowSectionBinding.inflate(inf, parent, false).root
+            Row.ITEM_NOTE -> RowItemNoteBinding.inflate(inf, parent, false).root
             else -> RowItemBinding.inflate(inf, parent, false).root
         }
         return object : RecyclerView.ViewHolder(v) {}
@@ -99,6 +103,21 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 button.text = r.action
                 button.setOnClickListener(click)
                 button.visibility = if (click == null) View.GONE else View.VISIBLE
+            }
+            Row.ITEM_NOTE -> RowItemNoteBinding.bind(v).apply {
+                text.text = r.title
+                text.maxLines = if (r.open) Int.MAX_VALUE else 2
+                // links work only when open: a movement method stops the two-line cut, and a closed note is one tap target
+                val links = !(r.title as? Spanned)?.getSpans(0, r.title.length, ClickableSpan::class.java).isNullOrEmpty()
+                text.movementMethod = if (r.open && links) LinkMovementMethod.getInstance() else null
+                if (!r.open) { text.isClickable = false; text.isLongClickable = false; text.isFocusable = false }
+                more.setText(if (r.open) R.string.note_less else R.string.note_more)
+                more.setOnClickListener(click)
+                more.visibility = if (r.open) View.VISIBLE else View.GONE
+                text.tag = r
+                // a closed note shows "Read more" only when the two lines cut it
+                if (!r.open) text.post { if (text.tag === r && text.layout?.let { it.lineCount > 2 || it.getEllipsisCount(it.lineCount - 1) > 0 } == true) more.visibility = View.VISIBLE }
+                root.setBackgroundResource(piece(edges[position]))
             }
             Row.SECTION -> RowSectionBinding.bind(v).apply {
                 title.text = r.title
@@ -136,8 +155,8 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         // grouped card pieces overlap by 1dp so the shared border reads as one divider line
         (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val e = edges[position]
-            if (r.kind == Row.ITEM) lp.topMargin = if (e == MID || e == BOTTOM) -(ctx.resources.displayMetrics.density.toInt().coerceAtLeast(1)) else 0
-            if (r.kind == Row.ITEM || r.kind == Row.SECTION) lp.bottomMargin = 0
+            if (r.kind == Row.ITEM || r.kind == Row.ITEM_NOTE) lp.topMargin = if (e == MID || e == BOTTOM) -(ctx.resources.displayMetrics.density.toInt().coerceAtLeast(1)) else 0
+            if (r.kind == Row.ITEM || r.kind == Row.ITEM_NOTE || r.kind == Row.SECTION) lp.bottomMargin = 0
             v.layoutParams = lp
         }
         if (r.kind != Row.DUE) {
@@ -176,7 +195,7 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             rows.forEachIndexed { i, r ->
                 when {
                     r.kind == Row.SECTION -> { close(i - 1); start = i }
-                    r.kind == Row.ITEM -> if (start < 0) start = i
+                    r.kind == Row.ITEM || r.kind == Row.ITEM_NOTE -> if (start < 0) start = i
                     else -> close(i - 1)
                 }
             }

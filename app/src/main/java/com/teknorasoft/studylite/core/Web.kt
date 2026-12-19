@@ -118,9 +118,13 @@ object Web {
 
     /** The app's function names and reply shapes, rebuilt from ajax-enabled functions. Pure, unit-tested. */
     object Shapes {
+        /** App-side name for one section's texts (web mode only): params courseid, sectionid. */
+        const val SECTION_NOTES = "studylite_section_notes"
+
         fun method(fn: String) = when (fn) {
             "core_enrol_get_users_courses" -> "core_course_get_enrolled_courses_by_timeline_classification"
             "core_course_get_contents" -> "core_courseformat_get_state"
+            SECTION_NOTES -> "core_get_fragment"
             else -> fn
         }
 
@@ -128,12 +132,17 @@ object Web {
             "core_enrol_get_users_courses" -> JSONObject().put("classification", "allincludinghidden").put("limit", 0).put("offset", 0)
                 .put("sort", "ul.timeaccess desc")
             "core_course_get_contents" -> JSONObject().put("courseid", params["courseid"])
+            // the section as the course page draws it; the callback checks the student may see it, the context only has to exist
+            SECTION_NOTES -> JSONObject().put("component", "core_courseformat").put("callback", "section").put("contextid", 1)
+                .put("args", JSONArray().put(JSONObject().put("name", "id").put("value", "${params["sectionid"]}"))
+                    .put(JSONObject().put("name", "courseid").put("value", "${params["courseid"]}")))
             else -> JSONObject(params)
         }
 
         fun convert(fn: String, data: Any): String = when (fn) {
             "core_enrol_get_users_courses" -> ((data as JSONObject).optJSONArray("courses") ?: JSONArray()).toString()
             "core_course_get_contents" -> contents(JSONObject(data as String)).toString() // the state comes as a JSON string
+            SECTION_NOTES -> notes((data as JSONObject).optString("html")).toString() // ~20 KB of HTML in, only the texts kept
             else -> data.toString()
         }
 
@@ -155,10 +164,40 @@ object Web {
                     }
                 }
                 JSONObject().put("id", s.optString("id").toIntOrNull() ?: 0).put("section", s.optInt("number"))
-                    .put("name", s.optString("title")).put("summary", "").put("uservisible", s.optBoolean("visible", true))
+                    .put("name", s.optString("title")).put("summary", "").put("hassummary", s.optBoolean("hassummary"))
+                    .put("uservisible", s.optBoolean("visible", true))
                     .put("modules", mods)
             }
             return JSONArray(out)
+        }
+
+        /**
+         * One section's HTML (core_get_fragment) -> {"summary": html, "items": {cmid: html}}: the section's text and the
+         * text the teacher shows under each item (a label's whole note, an activity's description).
+         */
+        fun notes(html: String): JSONObject {
+            val starts = Regex("data-for=\"cmitem\"[^>]*?data-id=\"(\\d+)\"").findAll(html).toList()
+            val first = starts.firstOrNull()?.range?.first ?: html.length
+            val items = JSONObject()
+            starts.forEachIndexed { k, m ->
+                val end = starts.getOrNull(k + 1)?.range?.first ?: html.length
+                val a = html.indexOf("activity-altcontent", m.range.first)
+                if (a in 0 until end) inner(html, a)?.trim()?.takeIf { it.isNotEmpty() }?.let { items.put(m.groupValues[1], it) }
+            }
+            val si = html.indexOf("class=\"summarytext\"")
+            val summary = if (si in 0 until first) inner(html, si)?.trim().orEmpty() else ""
+            return JSONObject().put("summary", summary).put("items", items)
+        }
+
+        /** The inside of the div whose opening tag holds position from; null when it never closes. */
+        private fun inner(html: String, from: Int): String? {
+            val start = html.indexOf('>', from).takeIf { it >= 0 }?.plus(1) ?: return null
+            var depth = 1
+            for (m in Regex("<(/?)div[\\s>]").findAll(html, start)) {
+                depth += if (m.groupValues[1].isEmpty()) 1 else -1
+                if (depth == 0) return html.substring(start, m.range.first)
+            }
+            return null
         }
     }
 }

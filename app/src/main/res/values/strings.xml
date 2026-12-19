@@ -82,6 +82,8 @@
     <string name="loading_note">إذا كان الإنترنت ضعيفا قد يأخذ دقيقة.\nلا تغلق التطبيق.</string>
     <string name="loading_cancelled">تم الإلغاء. اسحب الشاشة للأسفل لتحاول مرة أخرى.</string>
     <string name="web_failed">لم تفتح الصفحة. تأكد من الإنترنت ثم حاول مرة أخرى.</string>
+    <string name="note_more">اقرأ المزيد</string>
+    <string name="note_less">اعرض أقل</string>
     <string name="note_open">افتح الملاحظة كاملة مع روابطها</string>
     <string name="link_no_app">لا يوجد تطبيق على هذا الهاتف يفتح هذا الرابط.</string>
     <string name="link_downloading">جاري تنزيل %1$s. ستجده في إشعارات الهاتف.</string>

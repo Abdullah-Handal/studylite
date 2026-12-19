@@ -70,6 +70,7 @@ object Api {
         refresh: Boolean = false,
         cache: Boolean = true,
         key: String? = null, // stable cache key when params hold times that change (e.g. "from today")
+        cachedOnly: Boolean = false, // the saved copy or IOException, no network
     ): ApiResult = withContext(Dispatchers.IO) {
         val pairs = mutableListOf<Pair<String, String>>()
         flatten("", params, pairs)
@@ -78,6 +79,7 @@ object Api {
         if (cache && !refresh && file.exists()) {
             return@withContext ApiResult(parse(file.readText()), true, System.currentTimeMillis() - file.lastModified(), false)
         }
+        if (cachedOnly) throw IOException("not saved")
         try {
             if (Session.web) {
                 if (Updater.required) throw UpdateRequiredException()

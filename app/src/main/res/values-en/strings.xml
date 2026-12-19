@@ -75,6 +75,8 @@
     <string name="loading_note">On a weak connection this can take a minute.\nKeep the app open.</string>
     <string name="loading_cancelled">Cancelled. Pull down to try again.</string>
     <string name="web_failed">The page did not open. Check the internet, then try again.</string>
+    <string name="note_more">Read more</string>
+    <string name="note_less">Show less</string>
     <string name="note_open">Open the full note and its links</string>
     <string name="link_no_app">No app on this phone opens this link.</string>
     <string name="link_downloading">Downloading %1$s. See the phone\'s notifications.</string>
